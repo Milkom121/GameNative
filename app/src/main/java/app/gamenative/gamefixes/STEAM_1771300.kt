@@ -2,7 +2,6 @@ package app.gamenative.gamefixes
 
 import android.content.Context
 import app.gamenative.data.GameSource
-import app.gamenative.utils.ContainerUtils
 import com.winlator.container.Container
 import com.winlator.core.envvars.EnvVars
 import com.winlator.fexcore.FEXCorePreset
@@ -34,11 +33,8 @@ val STEAM_Fix_1771300: KeyedGameFix = object : KeyedGameFix {
     ): Boolean = try {
         val exeDir = File(installPath, KCD2_EXE_DIR)
         installBridge(context, exeDir)
-        if (File(exeDir, KCD2_ARM_MODULE).exists() && container.getExtra(VILLA_RECIPE_EXTRA) != KCD2_RECIPE_VERSION) {
-            val data = ContainerUtils.toContainerData(container)
-            ContainerUtils.applyToContainer(
-                context,
-                container,
+        if (File(exeDir, KCD2_ARM_MODULE).exists()) {
+            applyRecipeOnce(context, container, KCD2_RECIPE_VERSION, "Kingdom Come: Deliverance II") { data ->
                 data.copy(
                     containerVariant = Container.BIONIC,
                     wineVersion = "proton-11.0-3-arm64ec-2",
@@ -52,11 +48,8 @@ val STEAM_Fix_1771300: KeyedGameFix = object : KeyedGameFix {
                     dxwrapper = "vkd3d",
                     dxwrapperConfig = KCD2_DXWRAPPER_CONFIG,
                     envVars = withDllOverrides(data.envVars, KCD2_DLL_OVERRIDES),
-                ),
-            )
-            container.putExtra(VILLA_RECIPE_EXTRA, KCD2_RECIPE_VERSION)
-            container.saveData()
-            Timber.tag("GameFixes").i("Applied the Kingdom Come: Deliverance II setup")
+                )
+            }
         }
         true
     } catch (e: Exception) {
@@ -65,8 +58,6 @@ val STEAM_Fix_1771300: KeyedGameFix = object : KeyedGameFix {
     }
 }
 
-/** Container extra holding the version of the game-specific setup already applied; cleared by a reset. */
-internal const val VILLA_RECIPE_EXTRA = "villaRecipe"
 internal const val KCD2_RECIPE_VERSION = "1"
 internal const val KCD2_EXE_DIR = "Bin/Win64MasterMasterSteamPGO"
 internal const val KCD2_ARM_MODULE = "WHGameArm.dll"

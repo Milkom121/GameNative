@@ -2,7 +2,6 @@ package app.gamenative.gamefixes
 
 import android.content.Context
 import app.gamenative.data.GameSource
-import app.gamenative.utils.ContainerUtils
 import com.winlator.container.Container
 import com.winlator.core.envvars.EnvVars
 import com.winlator.fexcore.FEXCorePreset
@@ -29,30 +28,22 @@ val STEAM_Fix_814380: KeyedGameFix = object : KeyedGameFix {
         installPathWindows: String,
         container: Container,
     ): Boolean = try {
-        if (container.getExtra(VILLA_RECIPE_EXTRA) != SEKIRO_RECIPE_VERSION) {
-            val data = ContainerUtils.toContainerData(container)
-            ContainerUtils.applyToContainer(
-                context,
-                container,
-                data.copy(
-                    containerVariant = Container.BIONIC,
-                    screenSize = "1280x720",
-                    wineVersion = ProtonSlotsPatch.WINE_VERSION,
-                    emulator = "FEXCore",
-                    fexcoreVersion = "2611-gn-13",
-                    fexcorePreset = FEXCorePreset.INTERMEDIATE,
-                    graphicsDriver = "Wrapper",
-                    graphicsDriverVersion = "Rutabaga-26.10.10",
-                    graphicsDriverConfig = SEKIRO_DRIVER_CONFIG,
-                    displayServer = Container.DISPLAY_SERVER_GAMESCOPE,
-                    dxwrapper = "dxvk",
-                    dxwrapperConfig = SEKIRO_DXWRAPPER_CONFIG,
-                    envVars = sekiroEnvVars(data.envVars),
-                ),
+        applyRecipeOnce(context, container, SEKIRO_RECIPE_VERSION, "Sekiro") { data ->
+            data.copy(
+                containerVariant = Container.BIONIC,
+                screenSize = "1280x720",
+                wineVersion = ProtonSlotsPatch.WINE_VERSION,
+                emulator = "FEXCore",
+                fexcoreVersion = "2611-gn-13",
+                fexcorePreset = FEXCorePreset.INTERMEDIATE,
+                graphicsDriver = "Wrapper",
+                graphicsDriverVersion = "Rutabaga-26.10.10",
+                graphicsDriverConfig = SEKIRO_DRIVER_CONFIG,
+                displayServer = Container.DISPLAY_SERVER_GAMESCOPE,
+                dxwrapper = "dxvk",
+                dxwrapperConfig = SEKIRO_DXWRAPPER_CONFIG,
+                envVars = sekiroEnvVars(data.envVars),
             )
-            container.putExtra(VILLA_RECIPE_EXTRA, SEKIRO_RECIPE_VERSION)
-            container.saveData()
-            Timber.tag("GameFixes").i("Applied the Sekiro setup")
         }
         if (container.wineVersion == ProtonSlotsPatch.WINE_VERSION) ProtonSlotsPatch.install(context)
         true
