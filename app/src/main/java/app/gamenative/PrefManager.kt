@@ -813,7 +813,8 @@ object PrefManager {
 
     private val CONTAINER_LANGUAGE = stringPreferencesKey("container_language")
     var containerLanguage: String
-        get() = getPref(CONTAINER_LANGUAGE, "english")
+        // Villa: games follow the phone language; downloads fall back to English when a game lacks it.
+        get() = getPref(CONTAINER_LANGUAGE, app.gamenative.utils.SteamUtils.steamLanguageForAppLocale())
         set(value) {
             setPref(CONTAINER_LANGUAGE, value)
         }
