@@ -425,6 +425,11 @@ public class BionicProgramLauncherComponent extends GuestProgramLauncherComponen
         if (new File(dnsV4MappedPath).exists()) {
             ld_preload += ":" + dnsV4MappedPath;
         }
+        // Villa: lets Wine see the container language, which bionic's setlocale() cannot report.
+        String villaLocalePath = context.getApplicationInfo().nativeLibraryDir + "/libvilla_locale.so";
+        if (new File(villaLocalePath).exists()) {
+            ld_preload += ":" + villaLocalePath;
+        }
         if (replacePath != null) ld_preload += ":" + replacePath;
 
         envVars.put("LD_PRELOAD", ld_preload);

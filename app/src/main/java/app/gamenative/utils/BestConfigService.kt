@@ -1097,6 +1097,10 @@ object BestConfigService {
                 if (filteredJson.has("videoMemorySize") && !filteredJson.isNull("videoMemorySize")) {
                     resultMap["videoMemorySize"] = filteredJson.optString("videoMemorySize", PrefManager.videoMemorySize)
                 }
+                // Villa: the exported display server was dropped here, so an imported X11 config ran on gamescope.
+                filteredJson.optString("displayServer", "")
+                    .takeIf { it == Container.DISPLAY_SERVER_X11 || it == Container.DISPLAY_SERVER_GAMESCOPE }
+                    ?.let { resultMap["displayServer"] = it }
 
                 return ParsedConfigResult(resultMap, missingComponents)
             }
