@@ -1078,7 +1078,7 @@ abstract class BaseAppScreen {
                 ContainerUtils.applyToContainer(context, appId, defaults)
                 // Villa: a game-specific setup counts as the default, so let it apply again at the next launch.
                 ContainerUtils.getContainer(context, appId).run {
-                    putExtra(app.gamenative.gamefixes.KCD2_RECIPE_EXTRA, null)
+                    putExtra(app.gamenative.gamefixes.VILLA_RECIPE_EXTRA, null)
                     saveData()
                 }
                 SnackbarManager.show(context.getString(R.string.library_container_reset_success))

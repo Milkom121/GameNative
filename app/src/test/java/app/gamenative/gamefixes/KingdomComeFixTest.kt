@@ -86,7 +86,7 @@ class KingdomComeFixTest {
         launch()
 
         assertTrue(applied.isEmpty())
-        assertFalse(extras.containsKey(KCD2_RECIPE_EXTRA))
+        assertFalse(extras.containsKey(VILLA_RECIPE_EXTRA))
         assertTrue(bridge.isFile)
     }
 

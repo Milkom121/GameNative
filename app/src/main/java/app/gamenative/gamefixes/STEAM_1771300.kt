@@ -34,7 +34,7 @@ val STEAM_Fix_1771300: KeyedGameFix = object : KeyedGameFix {
     ): Boolean = try {
         val exeDir = File(installPath, KCD2_EXE_DIR)
         installBridge(context, exeDir)
-        if (File(exeDir, KCD2_ARM_MODULE).exists() && container.getExtra(KCD2_RECIPE_EXTRA) != KCD2_RECIPE_VERSION) {
+        if (File(exeDir, KCD2_ARM_MODULE).exists() && container.getExtra(VILLA_RECIPE_EXTRA) != KCD2_RECIPE_VERSION) {
             val data = ContainerUtils.toContainerData(container)
             ContainerUtils.applyToContainer(
                 context,
@@ -54,7 +54,7 @@ val STEAM_Fix_1771300: KeyedGameFix = object : KeyedGameFix {
                     envVars = withDllOverrides(data.envVars, KCD2_DLL_OVERRIDES),
                 ),
             )
-            container.putExtra(KCD2_RECIPE_EXTRA, KCD2_RECIPE_VERSION)
+            container.putExtra(VILLA_RECIPE_EXTRA, KCD2_RECIPE_VERSION)
             container.saveData()
             Timber.tag("GameFixes").i("Applied the Kingdom Come: Deliverance II setup")
         }
@@ -65,7 +65,8 @@ val STEAM_Fix_1771300: KeyedGameFix = object : KeyedGameFix {
     }
 }
 
-internal const val KCD2_RECIPE_EXTRA = "villaRecipe"
+/** Container extra holding the version of the game-specific setup already applied; cleared by a reset. */
+internal const val VILLA_RECIPE_EXTRA = "villaRecipe"
 internal const val KCD2_RECIPE_VERSION = "1"
 internal const val KCD2_EXE_DIR = "Bin/Win64MasterMasterSteamPGO"
 internal const val KCD2_ARM_MODULE = "WHGameArm.dll"
