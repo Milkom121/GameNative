@@ -3,6 +3,7 @@ package app.gamenative.api
 import android.os.SystemClock
 import app.gamenative.utils.DebugReportUtils
 import app.gamenative.utils.executeCancellable
+import app.gamenative.villa.LocalRelay
 import androidx.compose.runtime.mutableStateOf
 import app.gamenative.PrefManager
 import kotlinx.coroutines.CancellationException
@@ -192,7 +193,7 @@ object SupportApi {
             .build()
     }
 
-    val available = mutableStateOf<Boolean?>(null)
+    val available = mutableStateOf<Boolean?>(true)
 
     private var unavailableSince = 0L
 
@@ -374,8 +375,11 @@ object SupportApi {
         tracksAvailability: Boolean = false,
         build: (Request.Builder) -> Request.Builder,
         parse: (JSONObject) -> T,
+        // Villa: when set, the answer comes from the assistant on this phone instead of the relay
+        local: (() -> String)? = null,
     ): ApiResult<T> = withContext(Dispatchers.IO) {
         try {
+            if (local != null) return@withContext ApiResult.Success(parse(JSONObject(local())))
             val relayToken = if (PrefManager.discordMergePending) PrefManager.discordRelayToken.ifEmpty { null } else null
             val raw = AccountApi.sendAuthorized({ builder ->
                 build(builder).header(FEATURES_HEADER, FEATURES).also { if (relayToken != null) it.header(RELAY_TOKEN_HEADER, relayToken) }
@@ -521,6 +525,7 @@ object SupportApi {
             tracksAvailability = true,
             build = { it.url("$BASE_URL/conversations").post(body) },
             parse = { parseConversation(it.getJSONObject("conversation")) },
+            local = { LocalRelay.create(report, logFile, perfFile, logcatFile) },
         )
     }
 
@@ -611,6 +616,7 @@ object SupportApi {
                     }
                 }
             },
+            local = { LocalRelay.list() },
         )
 
     suspend fun getConversation(id: String): ApiResult<Conversation> =
@@ -618,6 +624,7 @@ object SupportApi {
             name = "conversations/get",
             build = { it.url("$BASE_URL/conversations/$id").get() },
             parse = { parseConversation(it.getJSONObject("conversation")) },
+            local = { LocalRelay.get(id) },
         )
 
     suspend fun messages(id: String, after: Long, limit: Int = 100): ApiResult<MessagePage> =
@@ -639,6 +646,7 @@ object SupportApi {
                     conversation = json.optJSONObject("conversation")?.let { runCatching { parseConversation(it) }.getOrNull() },
                 )
             },
+            local = { LocalRelay.messagesAfter(id, after, limit) },
         )
 
     suspend fun postMessage(id: String, text: String): ApiResult<Posted> =
@@ -649,6 +657,7 @@ object SupportApi {
                     .post(JSONObject().put("text", text).toString().toRequestBody("application/json".toMediaType()))
             },
             parse = { parsePosted(it) },
+            local = { LocalRelay.post(id, text) },
         )
 
     suspend fun uploadFiles(
@@ -665,6 +674,7 @@ object SupportApi {
             name = "conversations/files",
             build = { it.url("$BASE_URL/conversations/$id/files").post(body) },
             parse = { parsePosted(it) },
+            local = { LocalRelay.addRun(id, text, report, logFile, perfFile, logcatFile) },
         )
     }
 
@@ -686,6 +696,7 @@ object SupportApi {
             name = "conversations/files",
             build = { it.url("$BASE_URL/conversations/$id/files").post(body) },
             parse = { parsePosted(it) },
+            local = { LocalRelay.addRun(id, text(), report, logFile, perfFile, logcatFile) },
         )
     }
 
@@ -699,6 +710,7 @@ object SupportApi {
                     .post(json.toString().toRequestBody("application/json".toMediaType()))
             },
             parse = { parseConversation(it.getJSONObject("conversation")) },
+            local = { LocalRelay.outcome(id, solved) },
         )
 
     suspend fun fixRequest(id: String): FixRequestResult = withContext(Dispatchers.IO) {

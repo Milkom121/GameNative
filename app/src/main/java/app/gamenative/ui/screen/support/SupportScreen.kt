@@ -92,7 +92,7 @@ fun SupportScreen(
     onStartDebugRun: (String) -> Unit,
     viewModel: SupportViewModel = hiltViewModel(),
 ) {
-    val signedIn by PrefManager.gameNativeSignedIn
+    val signedIn = true // Villa: the assistant lives on this phone, no GameNative account needed
     val pending by SupportSession.pendingConversationId
     var signInChecked by remember { mutableStateOf(signedIn) }
 

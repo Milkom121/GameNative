@@ -1889,10 +1889,6 @@ fun PluviaMain(
                     submitViaDiscord()
                     return@submit
                 }
-                if (!PrefManager.gameNativeSignedIn.value) {
-                    debugAccountPrompt = SUPPORT_PROMPT_SIGN_IN
-                    return@submit
-                }
                 debugReportState = current.copy(visible = true, phase = DebugReportDialogState.PHASE_SENDING)
                 scope.launch {
                     val outcome = SupportReportSubmitter.submit(context, current)
@@ -2014,14 +2010,14 @@ fun PluviaMain(
                 state = debugReportState,
                 hasDiscordToken = discordTokenPresent,
                 appChatEnabled = SupportApi.available.value != false,
-                accountSignedIn = PrefManager.gameNativeSignedIn.value,
+                accountSignedIn = true,
                 useDiscord = debugReportUseDiscord,
                 sendProgress = SupportReportSubmitter.progress.value,
                 onStateChange = { debugReportState = it },
                 onSend = {
                     val usesApp = debugReportUsesApp(
                         appChatEnabled = SupportApi.available.value != false,
-                        accountSignedIn = PrefManager.gameNativeSignedIn.value,
+                        accountSignedIn = true,
                         hasDiscordToken = discordTokenPresent,
                         useDiscord = debugReportUseDiscord,
                     )

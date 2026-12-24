@@ -190,6 +190,7 @@ class PluviaApp : SplitCompatApplication() {
         }
 
         PlayIntegrity.warmUp(this)
+        app.gamenative.villa.LocalRelay.init(this)
 
         Thread {
             PowerManager.initialize(this)

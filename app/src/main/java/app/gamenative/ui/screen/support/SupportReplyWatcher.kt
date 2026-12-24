@@ -134,7 +134,7 @@ object SupportReplyWatcher {
     }
 
     private suspend fun pollOnce(): Boolean {
-        if (!PrefManager.gameNativeSignedIn.value || SupportApi.available.value == false) return false
+        if (SupportApi.available.value == false) return false
         if (!hasHistory()) return false
         return when (val result = SupportApi.listConversations()) {
             is ApiResult.Success -> {

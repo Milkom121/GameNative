@@ -53,7 +53,19 @@ android {
         }
     }
 
+    // Villa: our own signature; without the private file the build falls back to the debug one
+    val villaKeyFile = rootProject.file("app/keystores/villa.properties")
+    val villaKey = if (villaKeyFile.exists()) Properties().apply { FileInputStream(villaKeyFile).use { load(it) } } else null
+
     signingConfigs {
+        create("villa") {
+            if (villaKey != null) {
+                storeFile = rootProject.file(villaKey["storeFile"].toString())
+                storePassword = villaKey["password"].toString()
+                keyAlias = villaKey["keyAlias"].toString()
+                keyPassword = villaKey["password"].toString()
+            }
+        }
         create("pluvia") {
             if (keystoreProperties != null) {
                 storeFile = file(keystoreProperties["storeFile"].toString())
@@ -179,6 +191,14 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             signingConfig = signingConfigs.getByName("debug")
+        }
+        // Villa: not debuggable, so it runs at full speed, and not minified, because the Claude SDK relies on reflection.
+        // -Pprova builds a copy with its own name that installs beside the official app.
+        create("villa") {
+            isMinifyEnabled = false
+            isShrinkResources = false
+            signingConfig = signingConfigs.getByName(if (villaKey != null) "villa" else "debug")
+            if (project.hasProperty("prova")) applicationIdSuffix = ".prova"
         }
         create("release-signed") {
             isMinifyEnabled = true
@@ -429,6 +449,7 @@ android {
 
 dependencies {
     implementation(libs.material)
+    implementation("com.anthropic:anthropic-java:3.24.0") // Villa: the assistant
 
     // Chrome Custom Tabs for GOG OAuth
     implementation("androidx.browser:browser:1.8.0")

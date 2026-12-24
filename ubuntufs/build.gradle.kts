@@ -28,6 +28,9 @@ android {
     }
 
     buildTypes {
+        create("villa") {
+            initWith(getByName("release"))
+        }
         create("release-signed") {
             initWith(getByName("release"))
         }

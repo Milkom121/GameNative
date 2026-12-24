@@ -169,6 +169,7 @@ private fun SettingsScreenContent(
                     icon = Icons.Default.AccountCircle,
                     iconTint = PluviaTheme.colors.accentPurple,
                 ) {
+                    app.gamenative.villa.SettingsGroupClaude()
                     SettingsGroupGameNativeAccount()
                 }
 
